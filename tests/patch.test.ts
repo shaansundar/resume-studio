@@ -8,6 +8,7 @@ import {
   setSectionHeading, setSkillGroup, swapRanges, type Change,
 } from '../src/core/patch';
 import { SAMPLE_CV_MD, SAMPLE_RESUME_MD } from '../src/core/samples';
+import { joinTags, replaceTag, splitTags, tagsFromEdit } from '../src/core/rich';
 
 const SRC_KEYS = new Set(['src', 'fullSrc', 'metaSrc', 'line', 'endLine']);
 const strip = (d: ResumeDoc) => JSON.parse(JSON.stringify(d, (k, v) => (SRC_KEYS.has(k) ? undefined : v)));
@@ -350,5 +351,85 @@ describe('skill groups', () => {
     expect(after.groups[0]!.label).toBe('Languages & tools');
     expect(inlineToText(after.groups[0]!.items)).toBe('Go, Rust');
     expect(after.groups.length).toBe(block.groups.length);
+  });
+});
+
+describe('reordering skill groups', () => {
+  const md = '---\nname: Alex Morgan\n---\n\n## Skills\n\n- **Languages:** Go, Python\n- **Infrastructure:** Kubernetes, Terraform\n- **Practices:** Incident response';
+  const groupsOf = (text: string) => {
+    const b = parseResume(text).sections.find((s) => s.kind === 'skills')!.items[0]!;
+    if (b.type !== 'skills') throw new Error('expected skill groups');
+    return b.groups;
+  };
+  const labels = (text: string) => groupsOf(text).map((g) => g.label);
+
+  it('moves a group down and up, one swap each, without touching the text of any group', () => {
+    const g = groupsOf(md);
+    const down = run(md, swapRanges(md, g[0]!.src, g[1]!.src));
+    expect(labels(down)).toEqual(['Infrastructure', 'Languages', 'Practices']);
+    expect(groupsOf(down).map((x) => inlineToText(x.items))).toEqual(['Kubernetes, Terraform', 'Go, Python', 'Incident response']);
+    expect(down.length).toBe(md.length);
+
+    const g2 = groupsOf(down);
+    const back = run(down, swapRanges(down, g2[0]!.src, g2[1]!.src));
+    expect(back).toBe(md);
+  });
+
+  it('swaps the last two groups, where the last has no newline after it', () => {
+    const g = groupsOf(md);
+    const next = run(md, swapRanges(md, g[1]!.src, g[2]!.src));
+    expect(labels(next)).toEqual(['Languages', 'Practices', 'Infrastructure']);
+    expect(next.endsWith('Kubernetes, Terraform')).toBe(true);
+    expect(next.length).toBe(md.length);
+  });
+
+  it('moving a group to the top by repeated swaps keeps the rest in order', () => {
+    let text = md;
+    for (const at of [1, 0]) {
+      const g = groupsOf(text);
+      text = run(text, swapRanges(text, g[at]!.src, g[at + 1]!.src));
+    }
+    expect(labels(text)).toEqual(['Practices', 'Languages', 'Infrastructure']);
+  });
+});
+
+describe('editing a tag inside a skill group, end to end', () => {
+  const md = '---\nname: Alex Morgan\n---\n\n## Skills\n\n- **Tools:** **Git**, Docker (Compose, Swarm), SQL\n- **Other:** Writing';
+  const group = (text: string) => {
+    const b = parseResume(text).sections.find((s) => s.kind === 'skills')!.items[0]!;
+    if (b.type !== 'skills') throw new Error('expected skill groups');
+    return b.groups[0]!;
+  };
+  const edit = (text: string, index: number, raw: string, markdown: boolean) => {
+    const g = group(text);
+    const tags = replaceTag(splitTags(g.items), index, tagsFromEdit(raw, markdown));
+    return run(text, setSkillGroup(text, g, { label: g.label ?? '', items: inlineToEscapedMarkdown(joinTags(tags), false) }));
+  };
+
+  it('renames one tag and leaves the label, the other tags and the other group alone', () => {
+    const next = edit(md, 2, 'PostgreSQL', false);
+    expect(next).toBe(md.replace('SQL', 'PostgreSQL'));
+  });
+
+  it('keeps a tag with parentheses together, and bold on a tag that is edited as markdown', () => {
+    const next = edit(md, 0, '**Git** and GitHub', true);
+    expect(next).toContain('- **Tools:** **Git** and GitHub, Docker (Compose, Swarm), SQL');
+    expect(inlineToText(group(next).items)).toBe('Git and GitHub, Docker (Compose, Swarm), SQL');
+  });
+
+  it('a comma splits the edited tag into two in the document', () => {
+    const next = edit(md, 1, 'Docker, Podman', false);
+    expect(next).toContain('- **Tools:** **Git**, Docker, Podman, SQL');
+  });
+
+  it('clearing a tag deletes it from the line', () => {
+    const next = edit(md, 1, '', false);
+    expect(next).toContain('- **Tools:** **Git**, SQL');
+  });
+
+  it('saving a tag without changing it writes nothing', () => {
+    const g = group(md);
+    const tags = replaceTag(splitTags(g.items), 1, tagsFromEdit('Docker (Compose, Swarm)', false));
+    expect(setSkillGroup(md, g, { label: g.label ?? '', items: inlineToEscapedMarkdown(joinTags(tags), false) })).toEqual([]);
   });
 });

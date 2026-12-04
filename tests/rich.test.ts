@@ -65,7 +65,7 @@ describe('typed text survives the whole trip (DOM -> inline -> markdown)', () =>
   });
 });
 
-import { joinTags, splitTags } from '../src/core/rich';
+import { joinTags, replaceTag, splitTags, tagSource, tagsFromEdit } from '../src/core/rich';
 import { inlineToText } from '../src/core/format/text';
 
 describe('splitTags / joinTags (skill tags)', () => {
@@ -101,5 +101,58 @@ describe('splitTags / joinTags (skill tags)', () => {
   });
   it('an empty list serializes to nothing', () => {
     expect(inlineToEscapedMarkdown(joinTags([]), false)).toBe('');
+  });
+});
+
+describe('editing one tag', () => {
+  const text = (v: string): Inline[] => [{ t: 'text', v }];
+  const md = (tags: Inline[][]) => inlineToEscapedMarkdown(joinTags(tags), false);
+
+  it('a plain tag is edited as plain text', () => {
+    expect(tagSource(text('Go'))).toEqual({ text: 'Go', markdown: false });
+    expect(tagSource(text('Postgres (pgvector)'))).toEqual({ text: 'Postgres (pgvector)', markdown: false });
+  });
+
+  it('a tag with bold, italic or a link is edited as its markdown, so the formatting is not lost', () => {
+    expect(tagSource([{ t: 'strong', c: text('Go') }])).toEqual({ text: '**Go**', markdown: true });
+    expect(tagSource([{ t: 'link', url: 'https://rust-lang.org', c: text('Rust') }])).toEqual({ text: '[Rust](https://rust-lang.org)', markdown: true });
+  });
+
+  it('renaming a tag changes only that tag', () => {
+    const tags = splitTags(text('Go, Python, SQL'));
+    const next = replaceTag(tags, 1, tagsFromEdit('Python 3', false));
+    expect(md(next)).toBe('Go, Python 3, SQL');
+  });
+
+  it('clearing a tag removes it', () => {
+    const tags = splitTags(text('Go, Python, SQL'));
+    expect(tagsFromEdit('   ', false)).toEqual([]);
+    expect(md(replaceTag(tags, 1, tagsFromEdit('', false)))).toBe('Go, SQL');
+  });
+
+  it('a comma in the edit splits it into tags, but not inside parentheses', () => {
+    const tags = splitTags(text('Go, Python, SQL'));
+    expect(md(replaceTag(tags, 0, tagsFromEdit('Go, Rust', false)))).toBe('Go, Rust, Python, SQL');
+    expect(md(replaceTag(tags, 0, tagsFromEdit('AWS (EC2, S3)', false)))).toBe('AWS (EC2, S3), Python, SQL');
+  });
+
+  it('typed asterisks and brackets stay literal in a plain tag', () => {
+    const tags = splitTags(text('Go, Python'));
+    expect(md(replaceTag(tags, 1, tagsFromEdit('C++ *nix [beta]', false)))).toBe('Go, C++ \\*nix \\[beta\\]');
+  });
+
+  it('editing the markdown of a formatted tag keeps its formatting', () => {
+    const tags = splitTags([{ t: 'strong', c: text('Go') }, { t: 'text', v: ', Python' }]);
+    const edited = replaceTag(tags, 0, tagsFromEdit('**Golang**', true));
+    expect(edited[0]).toEqual([{ t: 'strong', c: text('Golang') }]);
+    expect(md(edited)).toBe('**Golang**, Python');
+  });
+
+  it('replacing a tag leaves every other tag exactly as it was', () => {
+    const tags = splitTags([{ t: 'strong', c: text('Go') }, { t: 'text', v: ', Python, SQL' }]);
+    const next = replaceTag(tags, 2, tagsFromEdit('PostgreSQL', false));
+    expect(next[0]).toEqual(tags[0]);
+    expect(next[1]).toEqual(tags[1]);
+    expect(md(next)).toBe('**Go**, Python, PostgreSQL');
   });
 });

@@ -22,7 +22,8 @@ The left pane has two views of the same document, with one undo history shared b
 - **Markdown** is the source. The format is short and documented in `docs/format.md`.
 - **Typist** is for people who would rather not touch markdown: fields for name, headline, links, organization, role and dates,
   and formatted text for bullets. Enter adds a bullet, Backspace on an empty one removes it, `⌘B` / `⌘I` and the link button format text,
-  and each bullet, entry and section can be moved or removed. It edits only the text it changed, so the rest of your markdown is never rewritten.
+  and each bullet, entry and section can be moved or removed. Skills are tags: click one to edit it (Enter saves, Escape cancels, clearing it removes it),
+  and move a whole skill group up or down. It edits only the text it changed, so the rest of your markdown is never rewritten.
 
 Clicking anything on a page jumps to its source. The outline lists sections and entries.
 

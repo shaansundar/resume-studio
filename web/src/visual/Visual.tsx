@@ -290,6 +290,12 @@ function SkillRows({ w, block }: { w: Where; block: Extract<Block, { type: 'skil
       if (!grp) return [];
       return setSkillGroup(md, grp, { label: grp.label ?? '', items: inlineToEscapedMarkdown(joinTags(edit(splitTags(grp.items))), false) });
     }, event);
+  /** Swap two neighbouring groups, working from the document as it is right now. One undo step. */
+  const swapGroups = (a: number, b: number) =>
+    apply((md, doc) => {
+      const groups = current(doc)?.groups;
+      return groups?.[a] && groups[b] ? swapRanges(md, groups[a]!.src, groups[b]!.src) : [];
+    }, 'move.form');
   return (
     <div className="space-y-1.5" aria-label="Skill groups">
       {block.groups.map((g: SkillGroup, k) => (
@@ -309,7 +315,13 @@ function SkillRows({ w, block }: { w: Where; block: Extract<Block, { type: 'skil
             }
           />
           <TagInput tags={splitTags(g.items)} onEdit={(edit, event) => editTags(k, edit, event)} label={`Skill group ${k + 1} skills`} path={`${base}.t${k}`} />
-          <span className="pt-1 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100">
+          <span className="flex shrink-0 gap-0.5 pt-1 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100">
+            <Mini label="Move group up" disabled={k === 0} onClick={() => swapGroups(k - 1, k)}>
+              <ArrowUp size={13} />
+            </Mini>
+            <Mini label="Move group down" disabled={k === block.groups.length - 1} onClick={() => swapGroups(k, k + 1)}>
+              <ArrowDown size={13} />
+            </Mini>
             <Mini label="Remove group" onClick={() => applyWithUndo((md, doc) => (current(doc)?.groups[k] ? removeBullet(md, current(doc)!.groups[k]!) : []), 'Skill group removed.')}>
               <Trash2 size={13} />
             </Mini>

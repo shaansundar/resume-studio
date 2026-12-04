@@ -1,4 +1,6 @@
 import type { Inline } from './model';
+import { inlineToMarkdown, inlineToText } from './format/text';
+import { fragmentInline } from './patch';
 
 /**
  * The typist view edits formatted text in a contentEditable. These two functions are the whole bridge:
@@ -128,4 +130,22 @@ export function splitTags(nodes: Inline[]): Inline[][] {
 /** The reverse of splitTags: tags joined back into one list, separated by ", ". */
 export function joinTags(tags: Inline[][]): Inline[] {
   return tags.flatMap((t, i) => (i === 0 ? t : [{ t: 'text' as const, v: ', ' }, ...t]));
+}
+
+/**
+ * What a tag shows when it is clicked to be edited. A plain tag is edited as plain text, so what you type is what appears.
+ * A tag with bold, italic or a link is edited as its markdown (`**Go**`), so editing it can never quietly drop the formatting.
+ */
+export function tagSource(tag: Inline[]): { text: string; markdown: boolean } {
+  return tag.every((n) => n.t === 'text') ? { text: inlineToText(tag), markdown: false } : { text: inlineToMarkdown(tag), markdown: true };
+}
+
+/** The tags an edit turns one tag into: none when it was cleared (the tag goes), several when the text now holds commas. */
+export function tagsFromEdit(raw: string, markdown: boolean): Inline[][] {
+  return splitTags(markdown ? fragmentInline(raw) : [{ t: 'text', v: raw }]);
+}
+
+/** Put what an edit produced in the place of the tag at `index`, leaving every other tag exactly as it was. */
+export function replaceTag(tags: Inline[][], index: number, replacement: Inline[][]): Inline[][] {
+  return [...tags.slice(0, index), ...replacement, ...tags.slice(index + 1)];
 }
