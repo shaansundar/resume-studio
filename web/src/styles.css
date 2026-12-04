@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel-2);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line2: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --radius-ctl: 6px;
+  --radius-card: 10px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root {
+  --bg: #f6f4ee;
+  --panel: #fbfaf6;
+  --panel-2: #f0ede5;
+  --canvas: #e6e2d9;
+  --ink: #1c1b18;
+  --ink-2: #5a574f;
+  --ink-3: #8a8679;
+  --line: #e4e0d5;
+  --line-strong: #d2ccbd;
+  --accent: #2b3a67;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6e9f3;
+  --ok: #2c6a49;
+  --warn: #8f6416;
+  --err: #a2382d;
+  color-scheme: light;
+}
+.dark {
+  --bg: #141311;
+  --panel: #1a1916;
+  --panel-2: #221f1a;
+  --canvas: #0e0d0c;
+  --ink: #ece9e0;
+  --ink-2: #a7a396;
+  --ink-3: #78746a;
+  --line: #2a2823;
+  --line-strong: #39362f;
+  --accent: #a4b5f2;
+  --accent-ink: #0f1424;
+  --accent-soft: #232b47;
+  --ok: #6fc095;
+  --warn: #d9a64a;
+  --err: #ef857a;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+*:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 1px;
+}
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* tabular numerals wherever numbers update live */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* press feedback on every button-like control */
+.press {
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 120ms,
+    color 120ms,
+    border-color 120ms,
+    opacity 120ms;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* popovers and dialogs: scale from where they open */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-state='open'].pop {
+  animation: pop-in 140ms var(--ease-out);
+  transform-origin: var(--radix-popover-content-transform-origin, top);
+}
+[data-state='open'].fade {
+  animation: fade-in 140ms ease-out;
+}
+/* tooltips: fade in after the first delay; once one is open, its neighbours open instantly (data-state="instant-open") */
+[data-state='delayed-open'].fade {
+  animation: fade-in 125ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* CodeMirror */
+.cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.cm-content {
+  padding: 18px 0 40vh;
+  caret-color: var(--accent);
+}
+.cm-line {
+  padding: 0 22px;
+}
+.cm-cursor {
+  border-left-color: var(--accent) !important;
+}
+.cm-selectionBackground,
+.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in oklab, var(--accent) 22%, transparent) !important;
+}
+.cm-placeholder {
+  color: var(--ink-3);
+}
+
+@keyframes rs-flash {
+  from {
+    background-color: var(--accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.rs-flash {
+  animation: rs-flash 1100ms var(--ease-out);
+}
