@@ -1,0 +1,15 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# build output, dependencies, local config
+node_modules/
+dist/
+.env
+.env.*
+
+# local tool state, never shared
+.claude/settings.local.json
+/.ignore
+.DS_Store
+*.log
+coverage/
