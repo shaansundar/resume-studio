@@ -10,7 +10,7 @@ Resumes and designs are plain files in `~/Resumes` (override with `RESUME_HOME`)
 ## Designing a resume look (the loop)
 
 1. `get_design_schema` once: it returns the JSON Schema, the ATS-safe ranges, the font list, and the CSS class hooks.
-2. `get_design` on the closest built-in (`classic`, `modern`, `compact`, `executive`, `minimal-serif`, `academic-cv`), then
+2. `get_design` on the closest built-in (`classic`, `modern`, `compact`, `executive`, `minimal-serif`, `academic-cv`, `consulting`), then
    `save_design` under a new id with your changes. **Every key has a default, so send only what differs** (plus a `name`).
 3. `preview` with `designId` (and a `slug` to see it on a real resume). It returns page images: **look at them** and judge
    hierarchy, rhythm, and whether anything collides. Do not trust the numbers alone.
@@ -24,6 +24,9 @@ CLI equivalent: `resume design new <id> --from classic` (edits `~/Resumes/design
 ### What makes a design good here
 
 - Hierarchy through size, weight and space, not decoration. One accent color at most.
+- `emphasis.color: "highlight"` paints skill labels and **bold** text with `colors.highlight` (default `text`, so nothing changes unless asked).
+  Treat it as the accent: reuse the same color, and it is contrast-checked like any text. Labelled rows (`- **Label:** text`, a list) in a
+  `skills.layout: "hanging"` design are the `consulting` look.
 - Name 22 to 30 pt, section titles 10.5 to 12 pt, body 10 to 11 pt. Line height 1.25 to 1.4.
 - Spacing tokens (`spacing.*`) control all gaps. Do not fight them with `extraCss` margins; preview, PDF and DOCX would disagree.
 - `extraCss` is a last resort. Class hooks are in `get_design_schema` (`.rs-name`, `.rs-section-title`, `.rs-bullet` …).

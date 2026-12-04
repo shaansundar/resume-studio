@@ -165,6 +165,8 @@ export function lintDesign(design: Design): Finding[] {
     ['heading', design.colors.heading],
     ['name', design.colors.name],
     ['link', design.colors.link],
+    // Only text when emphasis uses it; an unused color cannot make a resume unreadable.
+    ...(design.emphasis.color === 'highlight' ? ([['highlight', design.colors.highlight]] as Array<[string, string]>) : []),
   ];
   for (const [name, color] of checks) {
     const ratio = contrastRatio(color, bg);

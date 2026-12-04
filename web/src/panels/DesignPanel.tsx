@@ -265,6 +265,8 @@ export function DesignPanel() {
         <Color path="colors.heading" label="Section titles" />
         <Color path="colors.name" label="Name" />
         <Color path="colors.accent" label="Accent" />
+        <Choice path="emphasis.color" label="Labels and bold text" options={[['text', 'Text color'], ['highlight', 'Highlight']]} />
+        {design.emphasis.color === 'highlight' && <Color path="colors.highlight" label="Highlight" />}
         <Color path="colors.rule" label="Rules" />
         <Color path="colors.link" label="Links" />
       </Group>

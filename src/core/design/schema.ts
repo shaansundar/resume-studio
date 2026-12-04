@@ -106,6 +106,13 @@ export const DesignSchema = z.object({
       accent: hex.default('#1f4e79'),
       rule: hex.default('#1a1a1a').describe('Rules under section titles'),
       link: hex.default('#1a1a1a'),
+      highlight: hex.default('#1f4e79').describe('Highlight: skill-group labels and **bold** text, when emphasis.color is "highlight"'),
+    })
+    .prefault({}),
+
+  emphasis: z
+    .object({
+      color: z.enum(['text', 'highlight']).default('text').describe('Color of skill-group labels and **bold** text. "highlight" uses colors.highlight.'),
     })
     .prefault({}),
 

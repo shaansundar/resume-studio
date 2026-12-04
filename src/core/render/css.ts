@@ -61,6 +61,7 @@ export function designCss(d: Design): string {
   const pad = d.page.padding;
   const glyph = GLYPH[d.bullets.glyph];
   const indent = d.bullets.glyph === 'none' ? 0 : d.bullets.indent;
+  const emphasis = d.emphasis.color === 'highlight' ? ` color: ${c.highlight};` : '';
 
   const titleStyle = {
     plain: '',
@@ -101,7 +102,7 @@ export function designCss(d: Design): string {
   --fs: 1;
 }
 .rs-root *, .rs-root *::before, .rs-root *::after { box-sizing: border-box; }
-.rs-root strong { font-weight: ${strong}; }
+.rs-root strong { font-weight: ${strong};${emphasis} }
 .rs-root a { color: ${d.links.color === 'accent' ? c.accent : c.link}; text-decoration: ${d.links.underline ? 'underline' : 'none'}; }
 .rs-root :where(h1, h2, p, ul) { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
 .rs-atom { margin-top: var(--gap, 0pt); }
@@ -147,7 +148,7 @@ export function designCss(d: Design): string {
 ${glyph ? `.rs-bullet li::before { content: ${JSON.stringify(glyph)}; flex: none; width: ${pt(indent)}; color: ${d.bullets.glyphColor === 'accent' ? c.accent : 'inherit'}; }` : ''}
 .rs-bullet[data-lvl="1"] { padding-left: ${pt(indent)}; }
 .rs-bullet[data-lvl="2"] { padding-left: ${pt(indent * 2)}; }
-.rs-skill-label { font-weight: ${strong}; }
+.rs-skill-label { font-weight: ${strong};${emphasis} }
 ${d.skills.layout === 'hanging' ? `.rs-skill-row { display: flex; } .rs-skill-label { flex: none; width: ${d.skills.labelWidth}in; padding-right: 8pt; } .rs-skill-items { flex: 1; }` : ''}
 
 /* running header (pages 2+) */

@@ -63,6 +63,8 @@ export async function buildDocx(source: ResumeDoc, design: Design, opts: DocxOpt
   const overrides = opts.overrides ?? {};
   const visual = mode === 'visual';
   const c = design.colors;
+  /** Bold runs (**bold** text and skill labels) take the highlight color when the design asks for it, like the preview. */
+  const bolded = (s: RunStyle): RunStyle => ({ ...s, bold: true, color: design.emphasis.color === 'highlight' ? c.highlight : s.color });
   const fontName = (k: FontKey) => (visual ? FONTS[k].css : FONTS[k].docx);
   const bodyFont = fontName(design.fonts.body);
   const headFont = fontName(design.fonts.heading);
@@ -105,7 +107,7 @@ export async function buildDocx(source: ResumeDoc, design: Design, opts: DocxOpt
     const out: ParagraphChild[] = [];
     for (const n of nodes) {
       if (n.t === 'text') out.push(run(n.v, s, { link }));
-      else if (n.t === 'strong') out.push(...inlineRuns(n.c, { ...s, bold: true }, link));
+      else if (n.t === 'strong') out.push(...inlineRuns(n.c, bolded(s), link));
       else if (n.t === 'em') out.push(...inlineRuns(n.c, { ...s, italics: true }, link));
       else out.push(...inlineRuns(n.c, { ...s, color: design.links.color === 'accent' ? c.accent : c.link }, isLink(n.url) ? n.url : link));
     }
@@ -191,7 +193,7 @@ export async function buildDocx(source: ResumeDoc, design: Design, opts: DocxOpt
       b.groups.forEach((g, i) => {
         const before = o.first && i === 0 ? o.gapFirst : design.spacing.bullet;
         const kids: ParagraphChild[] = [];
-        if (g.label) kids.push(run(`${g.label}: `, { ...s, bold: true }));
+        if (g.label) kids.push(run(`${g.label}: `, bolded(s)));
         kids.push(...inlineRuns(g.items, s));
         children.push(para(kids, { sizePt: s.size, before }));
       });

@@ -28,8 +28,8 @@ Clicking anything on a page jumps to its source. The outline lists sections and 
 
 ## Design
 
-The Design tab controls page size (Letter, A4), margins, fonts, sizes, colors and every spacing token, with six built-in designs and
-"Fit to 1 or 2 pages". Drag the margin guides on the page. Values are held inside ATS-safe ranges, so a slider cannot produce a layout parsers
+The Design tab controls page size (Letter, A4), margins, fonts, sizes, colors and every spacing token, with seven built-in designs and
+"Fit to 1 or 2 pages". A highlight color (Design, Color) tints skill labels and **bold** text; Consulting uses it by default. Drag the margin guides on the page. Values are held inside ATS-safe ranges, so a slider cannot produce a layout parsers
 choke on. The preview and the PDF run the same layout code, so they match page for page.
 
 ## AI

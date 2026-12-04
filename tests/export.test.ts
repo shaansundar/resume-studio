@@ -15,8 +15,8 @@ const samples = { resume: parseResume(SAMPLE_RESUME_MD), cv: parseResume(SAMPLE_
 const builtins = listDesigns().filter((d) => d.builtin);
 
 describe('built-in designs', () => {
-  it('ships the six designs', () => {
-    expect(builtins.map((d) => d.id).sort()).toEqual(['academic-cv', 'classic', 'compact', 'executive', 'minimal-serif', 'modern']);
+  it('ships the seven designs', () => {
+    expect(builtins.map((d) => d.id).sort()).toEqual(['academic-cv', 'classic', 'compact', 'consulting', 'executive', 'minimal-serif', 'modern']);
   });
 
   for (const { id, design } of builtins) {

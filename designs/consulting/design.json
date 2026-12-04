@@ -1,0 +1,19 @@
+{
+  "name": "Consulting",
+  "description": "Labelled rows with a highlight color: a wide label column, sentence-case section titles with a hairline, and a quiet one-line header.",
+  "page": { "size": "letter", "margins": { "top": 0.65, "right": 0.8, "bottom": 0.65, "left": 0.8 } },
+  "fonts": { "body": "inter", "heading": "inter", "name": "inter" },
+  "sizes": { "name": 24, "headline": 11.5, "section": 11.5, "entry": 10.5, "meta": 9.5, "body": 10 },
+  "weights": { "name": 700, "section": 700, "entry": 600, "strong": 600 },
+  "lineHeight": 1.4,
+  "letterSpacing": { "name": 0, "section": 0 },
+  "transform": { "name": "none", "section": "none" },
+  "colors": { "text": "#1f2937", "muted": "#5b6472", "heading": "#111827", "name": "#111827", "accent": "#b45309", "rule": "#d1d5db", "link": "#1f2937", "highlight": "#b45309" },
+  "emphasis": { "color": "highlight" },
+  "spacing": { "headerGap": 3, "headerBottom": 12, "section": 13, "sectionTitle": 6, "entry": 8, "entryHead": 3, "bullet": 2.5, "paragraph": 4 },
+  "header": { "align": "left", "contactSeparator": "·" },
+  "section": { "titleStyle": "rule", "ruleWidth": 0.5 },
+  "entry": { "layout": "split", "subtitleStyle": "regular", "dateStyle": "muted" },
+  "bullets": { "glyph": "disc", "indent": 11, "glyphColor": "text" },
+  "skills": { "layout": "hanging", "labelWidth": 1.7 }
+}
