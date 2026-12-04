@@ -1,0 +1,16 @@
+node_modules
+dist
+graft
+.git
+.claude
+.mcp.json
+.env
+.env.*
+tests
+scripts
+*.md
+!docs/format.md
+.ignore
+.gitignore
+Dockerfile
+.dockerignore
