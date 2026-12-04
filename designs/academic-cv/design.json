@@ -1,0 +1,18 @@
+{
+  "name": "Academic CV",
+  "description": "Multi-page CV: Crimson Pro, generous margins, running header with page numbers on pages 2+.",
+  "page": { "size": "a4", "margins": { "top": 0.8, "right": 0.9, "bottom": 0.8, "left": 0.9 } },
+  "fonts": { "body": "crimson-pro", "heading": "crimson-pro", "name": "crimson-pro" },
+  "sizes": { "name": 26, "headline": 13, "section": 12, "entry": 11.5, "meta": 11, "body": 11.5 },
+  "weights": { "name": 600, "section": 700, "entry": 700, "strong": 700 },
+  "lineHeight": 1.32,
+  "letterSpacing": { "name": 0, "section": 0.02 },
+  "transform": { "name": "none", "section": "uppercase" },
+  "colors": { "text": "#161616", "muted": "#4a4a4a", "heading": "#161616", "name": "#161616", "accent": "#7a1f2b", "rule": "#7a1f2b", "link": "#7a1f2b" },
+  "spacing": { "headerGap": 3, "headerBottom": 14, "section": 14, "sectionTitle": 6, "entry": 7, "entryHead": 2, "bullet": 3, "paragraph": 4 },
+  "header": { "align": "center", "contactSeparator": "|" },
+  "section": { "titleStyle": "rule", "ruleWidth": 0.75 },
+  "entry": { "layout": "inline", "subtitleStyle": "italic", "dateStyle": "regular", "separator": ", " },
+  "bullets": { "glyph": "square", "indent": 12 },
+  "runningHeader": { "enabled": true, "text": "{name} — Curriculum Vitae", "pageNumbers": true }
+}

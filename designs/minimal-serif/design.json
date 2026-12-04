@@ -1,0 +1,17 @@
+{
+  "name": "Minimal Serif",
+  "description": "EB Garamond, no rules, soft ink. Quiet and typographic.",
+  "page": { "size": "letter", "margins": { "top": 0.75, "right": 0.9, "bottom": 0.75, "left": 0.9 } },
+  "fonts": { "body": "eb-garamond", "heading": "eb-garamond", "name": "eb-garamond" },
+  "sizes": { "name": 28, "headline": 13, "section": 11, "entry": 11.5, "meta": 10.5, "body": 11.5 },
+  "weights": { "name": 500, "section": 600, "entry": 600, "strong": 600 },
+  "lineHeight": 1.3,
+  "letterSpacing": { "name": 0, "section": 0.03 },
+  "transform": { "name": "none", "section": "uppercase" },
+  "colors": { "text": "#2a2723", "muted": "#6a645c", "heading": "#6b4f2c", "name": "#2a2723", "accent": "#6b4f2c", "rule": "#bdb5a8", "link": "#6b4f2c" },
+  "spacing": { "headerGap": 3, "headerBottom": 14, "section": 14, "sectionTitle": 5, "entry": 8, "entryHead": 2, "bullet": 2 },
+  "header": { "align": "left", "contactSeparator": "·" },
+  "section": { "titleStyle": "plain" },
+  "entry": { "layout": "split", "subtitleStyle": "italic", "dateStyle": "muted" },
+  "bullets": { "glyph": "dash", "indent": 14 }
+}

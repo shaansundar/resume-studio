@@ -1,0 +1,13 @@
+{
+  "name": "Compact",
+  "description": "Calibri-metric type, tight spacing and narrow margins. Fits a lot onto one page.",
+  "page": { "size": "letter", "margins": { "top": 0.45, "right": 0.55, "bottom": 0.45, "left": 0.55 } },
+  "fonts": { "body": "carlito", "heading": "carlito", "name": "carlito" },
+  "sizes": { "name": 22, "headline": 11, "section": 10.5, "entry": 10.5, "meta": 10, "body": 10.5 },
+  "lineHeight": 1.2,
+  "spacing": { "headerGap": 2, "headerBottom": 7, "section": 7, "sectionTitle": 3, "entry": 4.5, "entryHead": 1, "bullet": 0.75, "paragraph": 2 },
+  "header": { "align": "center", "contactSeparator": "•" },
+  "section": { "titleStyle": "rule", "ruleWidth": 0.5 },
+  "entry": { "layout": "inline", "subtitleStyle": "italic", "dateStyle": "regular", "separator": ", " },
+  "bullets": { "glyph": "disc", "indent": 10 }
+}

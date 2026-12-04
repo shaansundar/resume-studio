@@ -1,0 +1,18 @@
+{
+  "name": "Modern",
+  "description": "Inter with a teal accent, left accent bar on section titles, and one-line entry headings.",
+  "page": { "size": "letter", "margins": { "top": 0.6, "right": 0.75, "bottom": 0.6, "left": 0.75 } },
+  "fonts": { "body": "inter", "heading": "inter", "name": "inter" },
+  "sizes": { "name": 28, "headline": 12, "section": 10.5, "entry": 10, "meta": 9.5, "body": 10 },
+  "weights": { "name": 700, "section": 700, "entry": 600, "strong": 600 },
+  "lineHeight": 1.4,
+  "letterSpacing": { "name": 0, "section": 0.02 },
+  "transform": { "name": "none", "section": "uppercase" },
+  "colors": { "text": "#1f2937", "muted": "#4b5563", "heading": "#0f766e", "name": "#111827", "accent": "#0f766e", "rule": "#0f766e", "link": "#0f766e" },
+  "spacing": { "headerGap": 3, "headerBottom": 12, "section": 12, "sectionTitle": 6, "entry": 8, "entryHead": 3, "bullet": 2 },
+  "header": { "align": "left", "contactSeparator": "·" },
+  "section": { "titleStyle": "bar", "barWidth": 3 },
+  "entry": { "layout": "inline", "subtitleStyle": "regular", "dateStyle": "muted", "separator": " · " },
+  "bullets": { "glyph": "arrow", "indent": 11, "glyphColor": "accent" },
+  "skills": { "layout": "hanging", "labelWidth": 1.25 }
+}

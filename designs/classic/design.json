@@ -1,0 +1,9 @@
+{
+  "name": "Classic",
+  "description": "Clean single-column sans with ruled section titles. The safest all-round choice.",
+  "page": { "size": "letter", "margins": { "top": 0.6, "right": 0.7, "bottom": 0.6, "left": 0.7 } },
+  "fonts": { "body": "source-sans-3", "heading": "source-sans-3", "name": "source-sans-3" },
+  "sizes": { "name": 26, "headline": 12, "section": 11, "entry": 10.5, "meta": 10, "body": 10.5 },
+  "section": { "titleStyle": "rule" },
+  "entry": { "layout": "split", "subtitleStyle": "italic", "dateStyle": "muted" }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Executive",
+  "description": "Serif, centered header with a rule, generous margins. Understated and senior.",
+  "page": { "size": "letter", "margins": { "top": 0.7, "right": 0.85, "bottom": 0.7, "left": 0.85 } },
+  "fonts": { "body": "source-serif-4", "heading": "source-serif-4", "name": "source-serif-4" },
+  "sizes": { "name": 27, "headline": 12, "section": 10.5, "entry": 10.5, "meta": 10, "body": 10.5 },
+  "weights": { "name": 600, "section": 700, "entry": 700, "strong": 700 },
+  "lineHeight": 1.38,
+  "letterSpacing": { "name": 0.03, "section": 0.03 },
+  "transform": { "name": "uppercase", "section": "uppercase" },
+  "colors": { "text": "#1c1c1c", "muted": "#555555", "heading": "#14304f", "name": "#14304f", "accent": "#14304f", "rule": "#14304f", "link": "#14304f" },
+  "spacing": { "headerGap": 4, "headerBottom": 13, "section": 13, "sectionTitle": 6, "entry": 8, "entryHead": 2, "bullet": 2 },
+  "header": { "align": "center", "contactSeparator": "|", "rule": true, "ruleWidth": 1 },
+  "section": { "titleStyle": "plain" },
+  "entry": { "layout": "split", "subtitleStyle": "italic", "dateStyle": "muted" },
+  "bullets": { "glyph": "disc", "indent": 13 }
+}
