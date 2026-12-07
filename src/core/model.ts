@@ -91,6 +91,8 @@ export interface Section {
   items: SectionItem[];
   src: SrcRange;
   fullSrc: SrcRange;
+  /** Set (true) when the header's `hidden:` list names this section: it stays in the file and the editor but never reaches a page, a Word file or an ATS. */
+  hidden?: boolean;
 }
 
 export type ContactKind = 'email' | 'phone' | 'location' | 'link' | 'text';

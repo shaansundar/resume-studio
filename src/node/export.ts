@@ -1,4 +1,5 @@
 import { parseResume } from '../core/format/parse';
+import { withoutHiddenSections } from '../core/patch';
 import { slugify } from '../core/format/text';
 import { toPlainText } from '../core/export/text';
 import { toJsonResume } from '../core/export/jsonresume';
@@ -72,7 +73,7 @@ export async function exportResume(slug: string, format: ExportFormat, opts: Exp
 
   switch (format) {
     case 'md':
-      return { ...base, data: Buffer.from(bundle.markdown) };
+      return { ...base, data: Buffer.from(withoutHiddenSections(bundle.markdown)) }; // the file, minus what the author hid
     case 'txt':
       return { ...base, data: Buffer.from(toPlainText(doc)) };
     case 'json':

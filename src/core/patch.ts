@@ -1,7 +1,8 @@
 import YAML from 'yaml';
-import type { BulletItem, Entry, Inline, Paragraph, Section, SkillGroup, SrcRange } from './model';
+import type { BulletItem, Entry, Inline, Paragraph, ResumeDoc, Section, SkillGroup, SrcRange } from './model';
 import { parseResume } from './format/parse';
 import { inlineToText } from './format/text';
+import { headingKey, hiddenNames } from './visibility';
 
 /**
  * Field-level edits on the markdown source, as minimal text changes. This is what the form and typist views use,
@@ -198,18 +199,62 @@ export interface LinkInput {
   url: string;
 }
 
+/** Replace a header key that holds a list; an empty list removes the key. Every other key keeps its order, comments and quoting. */
+function setHeaderList(md: string, key: string, items: unknown[]): Change[] {
+  const fm = frontmatter(md);
+  const text = items.length ? YAML.stringify({ [key]: items }) : '';
+  if (!fm) return items.length ? createFrontmatter(md, text) : [];
+  const pair = pairOf(fm, key);
+  if (!pair) return items.length ? [{ from: fm.from + fm.yaml.length, to: fm.from + fm.yaml.length, insert: (fm.yaml && !fm.yaml.endsWith('\n') ? '\n' : '') + text }] : [];
+  const { a, b } = pairLines(fm, pair);
+  const old = fm.yaml.slice(a, b);
+  if (YAML.stringify(YAML.parse(old)) === YAML.stringify(YAML.parse(text || `${key}: []`))) return [];
+  return [{ from: fm.from + a, to: fm.from + b, insert: text }];
+}
+
 /** Replace the `links:` list. An empty list removes the key. */
 export function setHeaderLinks(md: string, links: LinkInput[]): Change[] {
   const clean = links.filter((l) => l.url.trim()).map((l) => (l.label?.trim() ? { label: l.label.trim(), url: l.url.trim() } : { url: l.url.trim() }));
-  const fm = frontmatter(md);
-  const text = clean.length ? YAML.stringify({ links: clean }) : '';
-  if (!fm) return clean.length ? createFrontmatter(md, text) : [];
-  const pair = pairOf(fm, 'links');
-  if (!pair) return clean.length ? [{ from: fm.from + fm.yaml.length, to: fm.from + fm.yaml.length, insert: (fm.yaml && !fm.yaml.endsWith('\n') ? '\n' : '') + text }] : [];
-  const { a, b } = pairLines(fm, pair);
-  const old = fm.yaml.slice(a, b);
-  if (YAML.stringify(YAML.parse(old)) === YAML.stringify(YAML.parse(text || 'links: []'))) return [];
-  return [{ from: fm.from + a, to: fm.from + b, insert: text }];
+  return setHeaderList(md, 'links', clean);
+}
+
+// ---------------------------------------------------------------------------------------------
+// hiding sections: the header's `hidden:` list (see visibility.ts)
+// ---------------------------------------------------------------------------------------------
+
+const tidy = (heading: string) => heading.trim().replace(/\s+/g, ' ');
+
+/** Hide a section from the resume, or show it again. The section itself is not touched, only the header's list. */
+export function setSectionHidden(md: string, doc: Pick<ResumeDoc, 'frontmatter'>, heading: string, hidden: boolean): Change[] {
+  const key = headingKey(heading);
+  if (!key) return [];
+  const now = hiddenNames(doc.frontmatter);
+  const already = now.some((n) => headingKey(n) === key);
+  if (already === hidden) return [];
+  return setHeaderList(md, 'hidden', hidden ? [...now, tidy(heading)] : now.filter((n) => headingKey(n) !== key));
+}
+
+/** A renamed section stays hidden: its name in the list changes with it. Combine with setSectionHeading in one edit. */
+export function renameHiddenSection(md: string, doc: Pick<ResumeDoc, 'frontmatter'>, from: string, to: string): Change[] {
+  const k = headingKey(from);
+  const now = hiddenNames(doc.frontmatter);
+  if (!now.some((n) => headingKey(n) === k) || headingKey(to) === k) return [];
+  const rest = now.filter((n) => headingKey(n) !== k && headingKey(n) !== headingKey(to));
+  return setHeaderList(md, 'hidden', headingKey(to) ? [...rest, tidy(to)] : rest);
+}
+
+/** Remove a section, and its name from the hidden list, so a new section with that name is not born hidden. */
+export function removeSection(md: string, doc: Pick<ResumeDoc, 'frontmatter' | 'sections'>, section: Pick<Section, 'fullSrc' | 'heading'>): Change[] {
+  const sameName = doc.sections.filter((s) => headingKey(s.heading ?? '') === headingKey(section.heading ?? '')).length;
+  return [...removeRange(md, section.fullSrc), ...(sameName <= 1 ? setSectionHidden(md, doc, section.heading ?? '', false) : [])];
+}
+
+/** The markdown as a reader should get it: hidden sections cut out, and the list that hid them gone. */
+export function withoutHiddenSections(md: string): string {
+  const doc = parseResume(md);
+  if (doc.frontmatter.hidden === undefined) return md;
+  const hidden = doc.sections.filter((s) => s.hidden);
+  return applyChanges(md, [...hidden.flatMap((s) => removeRange(md, s.fullSrc)), ...setHeaderList(md, 'hidden', [])]);
 }
 
 // ---------------------------------------------------------------------------------------------

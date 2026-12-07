@@ -1,10 +1,10 @@
 import type { Block, ResumeDoc } from '../model';
 import { inlineToText } from '../format/text';
-import { dropEmptyBullets } from '../clean';
+import { forOutput } from '../clean';
 
 /** Plain text for ATS paste boxes: no formatting, clear headings, one idea per line. */
 export function toPlainText(source: ResumeDoc): string {
-  const doc = dropEmptyBullets(source);
+  const doc = forOutput(source);
   const out: string[] = [];
   const h = doc.header;
   if (h.name) out.push(h.name.toUpperCase());

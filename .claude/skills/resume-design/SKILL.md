@@ -53,6 +53,7 @@ Read `docs/format.md` for the markdown shape. Then:
 - If a stronger bullet needs a number you do not have, write a visible placeholder like `[X%]`. Export is blocked until the
   user fills it in. Say in your reply which placeholders you added.
 - When tailoring to a job description, reorder and re-emphasise real experience; do not claim skills the resume does not support.
+- To leave a section off one variant without deleting it, list its heading under `hidden:` in the header (see `docs/format.md`). Prefer that to cutting content the user may want back.
 
 ## Per-job variants
 

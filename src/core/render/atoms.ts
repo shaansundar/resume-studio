@@ -1,6 +1,6 @@
 import type { Block, ContactItem, Entry, Inline, ResumeDoc, Section, SrcRange } from '../model';
 import type { Design } from '../design/schema';
-import { dropEmptyBullets } from '../clean';
+import { forOutput } from '../clean';
 
 /**
  * Turns a ResumeDoc into a flat list of layout "atoms". Each atom is one self-contained element with
@@ -242,7 +242,7 @@ function sectionAtoms(ctx: BuildCtx, section: Section, index: number) {
 }
 
 export function buildAtoms(source: ResumeDoc, design: Design, overrides: ElementOverrides = {}): Atom[] {
-  const doc = dropEmptyBullets(source);
+  const doc = forOutput(source);
   const ctx: BuildCtx = { design, overrides, atoms: [], pendingAfter: null };
   push(ctx, headerAtom(doc, design));
   doc.preamble.forEach((b, i) => blockAtoms(ctx, b, { first: i === 0, gapFirst: design.spacing.headerBottom, gapFirstToken: 'spacing.headerBottom' }));

@@ -27,7 +27,7 @@ import type { Design } from '../core/design/schema';
 import type { ElementOverrides } from '../core/render/atoms';
 import { runningHeaderText } from '../core/ats/expected';
 import { fontsourceDir } from './fonts';
-import { dropEmptyBullets } from '../core/clean';
+import { forOutput } from '../core/clean';
 
 export type DocxMode = 'native' | 'visual';
 
@@ -58,7 +58,7 @@ interface RunStyle {
 const isBold = (w: number) => w >= 600;
 
 export async function buildDocx(source: ResumeDoc, design: Design, opts: DocxOptions = {}): Promise<Buffer> {
-  const doc = dropEmptyBullets(source);
+  const doc = forOutput(source);
   const mode = opts.mode ?? 'native';
   const overrides = opts.overrides ?? {};
   const visual = mode === 'visual';

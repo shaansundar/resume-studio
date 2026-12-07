@@ -20,6 +20,7 @@ import type {
   SrcRange,
 } from '../model';
 import { inlineToText, looksLikeDate, slugify } from './text';
+import { headingKey, hiddenNames } from '../visibility';
 
 const processor = unified().use(remarkParse).use(remarkFrontmatter, ['yaml']).use(remarkGfm);
 
@@ -417,6 +418,9 @@ export function parseResume(markdown: string): ResumeDoc {
     }
     // thematicBreak, html, blockquote: ignored
   }
+
+  const hidden = new Set(hiddenNames(frontmatter).map(headingKey));
+  if (hidden.size) for (const s of sections) if (s.heading && hidden.has(headingKey(s.heading))) s.hidden = true;
 
   const header = frontmatterToHeader(frontmatter, h1Name, fmSrc);
   if (!header.name) {

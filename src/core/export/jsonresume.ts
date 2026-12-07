@@ -1,6 +1,6 @@
 import type { Block, Entry, ResumeDoc, Section } from '../model';
 import { inlineToText } from '../format/text';
-import { dropEmptyBullets } from '../clean';
+import { forOutput } from '../clean';
 
 /** JSON Resume (jsonresume.org) export and import, so you are never locked in. */
 
@@ -40,7 +40,7 @@ function highlights(e: Entry): string[] {
 }
 
 export function toJsonResume(source: ResumeDoc): Record<string, unknown> {
-  const doc = dropEmptyBullets(source);
+  const doc = forOutput(source);
   const h = doc.header;
   const loc = h.contact.find((c) => c.kind === 'location')?.value;
   const summary = doc.sections.find((s) => s.kind === 'summary');

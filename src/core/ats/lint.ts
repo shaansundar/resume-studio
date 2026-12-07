@@ -2,7 +2,7 @@ import type { Block, Entry, ResumeDoc, SectionKind } from '../model';
 import type { Design } from '../design/schema';
 import { lintDesign, type Finding } from '../design/bounds';
 import { inlineToText, looksLikeDate } from '../format/text';
-import { dropEmptyBullets } from '../clean';
+import { forOutput } from '../clean';
 
 export type { Finding } from '../design/bounds';
 
@@ -43,7 +43,7 @@ export interface LintOptions {
 
 /** Content-level ATS and quality checks (document + design). Export is blocked on `error` findings. */
 export function lintResume(source: ResumeDoc, design: Design, opts: LintOptions = {}): Finding[] {
-  const doc = dropEmptyBullets(source); // a bullet left empty mid-typing is not content
+  const doc = forOutput(source); // hidden sections and bullets left empty mid-typing are not content
   const f: Finding[] = [];
   const add = (severity: Finding['severity'], code: string, message: string, path?: string) => f.push({ severity, code, message, path });
 

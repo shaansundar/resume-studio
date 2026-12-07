@@ -42,6 +42,7 @@ Two or three sentences. A plain paragraph.
 | `headline` | Optional line under the name. |
 | `location`, `email`, `phone` | Contact items. **The order of the keys is the order they print.** |
 | `links` | List of `{label, url}`. The URL prints; the label only prints if the design has "label links" on. |
+| `hidden` | List of section headings to keep in the file but leave off the resume (see "Hiding a section"). |
 
 Unknown keys are ignored by the renderer but kept in the file.
 
@@ -52,6 +53,20 @@ recognised, which matters for ATS section detection, so prefer them over clever 
 Research Interests, Academic Appointments, Grants, Teaching, Talks, Service.
 
 A section holds paragraphs, bullet lists, skill groups and entries.
+
+### Hiding a section
+
+To keep a section in the file but off the resume (say Projects, for one job), list its heading under `hidden:` in the header:
+
+```yaml
+hidden:
+  - Projects
+```
+
+A hidden section is not drawn on the page, not in the PDF, Word, text, JSON Resume or web page exports, and not in the ATS text check. A placeholder inside it
+does not block export. The Markdown export is the file without the hidden sections and without the list. Headings are matched by name, ignoring case and
+spacing, so moving a section never changes it, and renaming one means changing the name in the list too (the app does this for you). A name that matches no
+section is ignored. Remove the name, or use the eye in the outline, to show the section again.
 
 ## Entries
 

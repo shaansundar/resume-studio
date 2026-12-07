@@ -1,5 +1,6 @@
 import type { Block, BulletItem, Entry, ResumeDoc, Section } from './model';
 import { inlineToText } from './format/text';
+import { visibleDoc } from './visibility';
 
 /**
  * Pressing Enter in the typist view leaves an empty bullet (or a skill group with a name and no skills) to type into. It has to exist in the model so the
@@ -35,3 +36,9 @@ export function dropEmptyBullets(doc: ResumeDoc): ResumeDoc {
   const next = { ...doc, preamble: blocks(doc.preamble), sections: doc.sections.map(section) };
   return changed ? next : doc;
 }
+
+/**
+ * The document as it prints: no hidden sections, no empty bullets. Every renderer and exporter starts from this, so a hidden section
+ * can never reach a page, a Word file, a text file or an ATS check, and the expected-text check agrees with what was drawn.
+ */
+export const forOutput = (doc: ResumeDoc): ResumeDoc => dropEmptyBullets(visibleDoc(doc));

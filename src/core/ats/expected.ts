@@ -1,7 +1,7 @@
 import type { Block, Entry, ResumeDoc } from '../model';
 import type { Design } from '../design/schema';
 import { inlineToText } from '../format/text';
-import { dropEmptyBullets } from '../clean';
+import { forOutput } from '../clean';
 
 /**
  * The text a parser *should* read from the exported file, in the order it should read it.
@@ -36,7 +36,7 @@ function entryLines(e: Entry, design: Design): string[] {
 }
 
 export function expectedLines(source: ResumeDoc, design: Design): string[] {
-  const doc = dropEmptyBullets(source);
+  const doc = forOutput(source);
   const lines: string[] = [];
   const h = doc.header;
   if (h.name) lines.push(h.name);
