@@ -1,15 +1,15 @@
-import { ArrowDown, ArrowUp, Bold, Italic, Link2, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bold, Eye, EyeOff, Italic, Link2, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { inlineToText } from '@core/format/text';
 import type { Block, BulletItem, Entry, ResumeDoc, Section, SkillGroup } from '@core/model';
 import {
   addBulletAfter, addBulletToEntry, addEntry, addParagraphToSection, addSection, inlineToEscapedMarkdown,
-  removeBullet, removeRange, setBulletText, setEntryHeading, setEntryMeta, setHeaderLinks, setHeaderValue, setParagraph, setSectionHeading,
+  removeBullet, removeRange, removeSection, renameHiddenSection, setBulletText, setEntryHeading, setEntryMeta, setHeaderLinks, setHeaderValue, setParagraph, setSectionHeading,
   setSkillGroup, swapRanges,
 } from '@core/patch';
 import { notifyBus, useStore } from '../store';
 import { Button, Tip, cx } from '../ui';
-import { TYPING, apply, applyWithUndo, useFocus } from './actions';
+import { TYPING, apply, applyWithUndo, moveSection, setHiddenAt, useFocus } from './actions';
 import { joinTags, splitTags } from '@core/rich';
 import { PlainField, RichText, richCommand, richLink, richSelection, type RichSelection } from './fields';
 import { TagInput, type TagEdit } from './Tags';
@@ -412,18 +412,27 @@ function EntryCard({ s, i, entry }: { s: number; i: number; entry: Entry }) {
 function SectionCard({ s, section }: { s: number; section: Section }) {
   const count = useStore((st) => st.doc?.sections.length ?? 0);
   const cur = (doc: ResumeDoc) => sectionAt(doc, s);
-  const swapWith = (o: number) =>
-    apply((md, doc) => {
-      const a = cur(doc);
-      const b = sectionAt(doc, o);
-      return a && b ? swapRanges(md, a.fullSrc, b.fullSrc) : [];
-    }, 'move.form');
+  const swapWith = (o: number) => moveSection(s, o);
   const hasPara = section.items.some((it) => it.type === 'paragraph');
   const hasList = section.items.some((it) => it.type === 'bullets' || it.type === 'skills');
   return (
     <section data-src={SRC(section.fullSrc)} className="group/section space-y-2" aria-label={`Section: ${section.heading}`}>
       <div className="flex items-center gap-1.5">
-        <PlainField serif label="Section heading" value={section.heading} onCommit={(v) => v.trim() && apply((md, doc) => (cur(doc) ? setSectionHeading(md, cur(doc)!, v) : []), TYPING)} />
+        <PlainField serif label="Section heading" value={section.heading} onCommit={(v) =>
+            v.trim() &&
+            apply((md, doc) => {
+              const c = cur(doc);
+              // a hidden section keeps its place in the hidden list when it is renamed, so it does not quietly come back
+              return c ? [...setSectionHeading(md, c, v), ...renameHiddenSection(md, doc, c.heading, v)] : [];
+            }, TYPING)
+          }
+        />
+        {section.hidden && <span className="shrink-0 rounded-ctl bg-panel2 px-1.5 py-0.5 text-[11px] text-ink3">Hidden</span>}
+        <span className={cx('flex shrink-0', !section.hidden && 'opacity-0 transition-opacity group-focus-within/section:opacity-100 group-hover/section:opacity-100')}>
+          <Mini label={section.hidden ? 'Show section on the resume' : 'Hide section from the resume'} onClick={() => setHiddenAt(s, !section.hidden)}>
+            {section.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
+          </Mini>
+        </span>
         <span className="flex shrink-0 opacity-0 transition-opacity group-focus-within/section:opacity-100 group-hover/section:opacity-100">
           <Mini label="Move section up" disabled={s === 0} onClick={() => swapWith(s - 1)}>
             <ArrowUp size={13} />
@@ -431,7 +440,7 @@ function SectionCard({ s, section }: { s: number; section: Section }) {
           <Mini label="Move section down" disabled={s === count - 1} onClick={() => swapWith(s + 1)}>
             <ArrowDown size={13} />
           </Mini>
-          <Mini label="Remove section" onClick={() => applyWithUndo((md, doc) => (cur(doc) ? removeRange(md, cur(doc)!.fullSrc) : []), 'Section removed.')}>
+          <Mini label="Remove section" onClick={() => applyWithUndo((md, doc) => (cur(doc) ? removeSection(md, doc, cur(doc)!) : []), 'Section removed.')}>
             <Trash2 size={13} />
           </Mini>
         </span>

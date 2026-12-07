@@ -25,7 +25,8 @@ The left pane has two views of the same document, with one undo history shared b
   and each bullet, entry and section can be moved or removed. Skills are tags: click one to edit it (Enter saves, Escape cancels, clearing it removes it),
   and move a whole skill group up or down. It edits only the text it changed, so the rest of your markdown is never rewritten.
 
-Clicking anything on a page jumps to its source. The outline lists sections and entries.
+Clicking anything on a page jumps to its source. The outline (top left) lists sections and entries; hover a section to move it up or down, or to hide it from the resume.
+A hidden section stays in your file, listed under `hidden:` in the header, and is left out of the preview, the PDF, Word and every other export.
 
 ## Design
 
